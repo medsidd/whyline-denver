@@ -1,10 +1,10 @@
-{{ config(materialized='table', cluster_by=['stop_id'], meta={"allow_in_app": false}) }}
+{{ config(materialized='table', cluster_by=['stop_id'], meta={"allow_in_app": true}) }}
 
 {#
 First and last mile: how many Veo scooters and bikes are usually available within 200 m of each
 Denver stop, and how often there are none, by weekday or weekend and period, over the last
 micromobility_window_days local dates, today included. Stops beside a Veo staging site (W 10th Ave & Decatur St)
-show inflated counts; they're kept, with the caveat in the glossary. Goes into the app with the next release.
+show inflated counts; they're kept, with the caveat in the glossary. In the app since 2026-11-28.
 #}
 {% set window_days = var('micromobility_window_days', 28) %}
 

@@ -1,4 +1,4 @@
-{{ config(materialized='table', meta={"allow_in_app": false}) }}
+{{ config(materialized='table', meta={"allow_in_app": true}) }}
 
 {#
 Why do WhyLine's numbers differ from RTD's? RTD's reported monthly on-time performance beside
@@ -6,7 +6,7 @@ WhyLine's measured share for the same month and service: all bus, light rail, th
 commuter lines, and the N Line. RTD measures at timepoints with its own rules; WhyLine at every
 stop it times, 1 minute early to 5 minutes late. Months only overlap once WhyLine has measured
 them (from 2026-10-28) and RTD has published them (about two months later). Local, Regional
-and Regional BRT need RTD's route classification and aren't split. Published with release R3.
+and Regional BRT need RTD's route classification and aren't split. In the app since 2026-11-28.
 #}
 with reported as (
     select

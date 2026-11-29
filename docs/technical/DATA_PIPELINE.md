@@ -1,6 +1,6 @@
 # Data pipeline
 
-Sixteen ingestion CLIs produce versioned source extracts; one of them, the continuous GTFS-RT poller, runs on a VM and times stop visits itself. BigQuery/dbt build 35 marts; the app queries 20 of them and two live views, which read the newest realtime load directly, all in BigQuery. See [architecture](ARCHITECTURE.md), [raw contracts](../contracts/CONTRACTS.md), and [models](../../dbt/models/README.md) for responsibilities and schemas.
+Sixteen ingestion CLIs produce versioned source extracts; one of them, the continuous GTFS-RT poller, runs on a VM and times stop visits itself. BigQuery/dbt build 35 marts; the app queries 31 of them and two live views, which read the newest realtime load directly, all in BigQuery. See [architecture](ARCHITECTURE.md), [raw contracts](../contracts/CONTRACTS.md), and [models](../../dbt/models/README.md) for responsibilities and schemas.
 
 ## Ingestion
 

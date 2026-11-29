@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function AttributionPage() {
   return (
-    <LegalPage title="Data Attribution" updated="November 22, 2026">
+    <LegalPage title="Data Attribution" updated="November 28, 2026">
       <p>
         WhyLine Denver combines public data from the organizations below. Each source keeps its own terms, and public
         availability doesn’t mean every dataset can be reused without conditions. Review the linked terms before you
@@ -28,7 +28,7 @@ export default function AttributionPage() {
         </a>
         . RTD owns the data and provides it “as is” without warranty. WhyLine Denver is an unofficial website: it is not
         endorsed by, sponsored by or affiliated with RTD, and its views are not RTD’s. RTD’s names, logos and trademarks are
-        not used to brand this site.
+        not used to brand this site. Monthly on-time figures come from RTD’s published operations reports.
       </p>
 
       <h2>City and County of Denver</h2>
@@ -55,7 +55,21 @@ export default function AttributionPage() {
         American Community Survey 2023 five-year estimates and TIGERweb tract boundaries are used under the{" "}
         <a href="https://www.census.gov/data/developers/about/terms-of-service.html">Census Data API terms of service</a>.
         Estimates describe areas, carry sampling uncertainty, and must not be used to identify any person, household or
-        business.
+        business. Jobs by tract come from the Census Bureau’s LEHD Origin-Destination Employment Statistics (LODES).
+      </p>
+
+      <h2>Federal Transit Administration</h2>
+      <p>
+        RTD’s monthly boardings, revenue hours and miles come from the FTA’s{" "}
+        <a href="https://www.transit.dot.gov/ntd">National Transit Database</a>, published on{" "}
+        <a href="https://data.transportation.gov/">data.transportation.gov</a>. The FTA does not endorse this site.
+      </p>
+
+      <h2>Veo</h2>
+      <p>
+        Scooter and e-bike availability near stops is counted from Veo’s public Denver{" "}
+        <a href="https://gbfs.org/">GBFS</a> feed. WhyLine publishes only counts near stops, never vehicle identifiers.
+        Veo does not endorse this site.
       </p>
 
       <h2>NOAA</h2>
@@ -74,6 +88,8 @@ export default function AttributionPage() {
         software, including Next.js, React, dbt, MapLibre and deck.gl, each under its own license. Dashboard base
         maps are © <a href="https://carto.com/attributions">CARTO</a> and ©{" "}
         <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, credited on the map itself.
+        Job-access travel times are routed over OpenStreetMap streets (
+        <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>).
       </p>
 
       <h2>Report a problem</h2>

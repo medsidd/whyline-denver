@@ -1,11 +1,11 @@
-{{ config(materialized='table', cluster_by=['stop_id'], meta={"allow_in_app": false}) }}
+{{ config(materialized='table', cluster_by=['stop_id'], meta={"allow_in_app": true}) }}
 
 {#
 "How is my stop doing?" One row per current stop, over the last scorecard_window_days service
 dates where a measure is time-based: scheduled service, measured reliability and wait, prediction
 accuracy, crowding, safety, access, alerts in effect, equity context and nearby scooters and
 bikes. Each measured component comes with its count; a missing component stays NULL, never 0.
-Reads the published marts where they already hold the answer. Published with release R4.
+Reads the published marts where they already hold the answer. In the app since 2026-11-28.
 #}
 {% set window_days = var('scorecard_window_days', 28) %}
 {% set since = "date_sub(current_date('America/Denver'), interval " ~ window_days ~ " day)" %}

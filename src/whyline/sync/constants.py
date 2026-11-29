@@ -21,6 +21,17 @@ ALLOWLISTED_MARTS: tuple[str, ...] = (
     "mart_wait_by_route_day",
     "mart_segment_speed_by_hour",
     "mart_trip_runtime_by_route_day",
+    "mart_stop_walk_safety",
+    "mart_service_equity_by_group",
+    "mart_alerts_by_route_day",
+    "mart_stop_closures",
+    "mart_ridership_by_mode_month",
+    "mart_weather_impacts_hourly",
+    "mart_reported_vs_measured_by_month",
+    "mart_job_access_by_tract",
+    "mart_micromobility_access_by_stop",
+    "mart_stop_scorecard",
+    "mart_route_scorecard",
 )
 
 # Live views over the 15-minute realtime loads.

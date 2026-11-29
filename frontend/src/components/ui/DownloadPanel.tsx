@@ -26,6 +26,17 @@ const MART_OPTIONS = [
   { value: "mart_wait_by_route_day", label: "Wait time by route and day" },
   { value: "mart_segment_speed_by_hour", label: "Speed between stops by hour" },
   { value: "mart_trip_runtime_by_route_day", label: "Trip run time by route and day" },
+  { value: "mart_stop_walk_safety", label: "Walk safety around each Denver stop" },
+  { value: "mart_service_equity_by_group", label: "Service by equity group" },
+  { value: "mart_alerts_by_route_day", label: "Service alerts by route and day" },
+  { value: "mart_stop_closures", label: "Stop closures and detours" },
+  { value: "mart_ridership_by_mode_month", label: "Monthly ridership by mode" },
+  { value: "mart_weather_impacts_hourly", label: "Hourly weather impacts by route" },
+  { value: "mart_reported_vs_measured_by_month", label: "RTD reported vs measured on-time" },
+  { value: "mart_job_access_by_tract", label: "Jobs reachable by transit, by tract" },
+  { value: "mart_micromobility_access_by_stop", label: "Scooters and e-bikes near each stop" },
+  { value: "mart_stop_scorecard", label: "Stop scorecard" },
+  { value: "mart_route_scorecard", label: "Route scorecard" },
 ];
 
 // Marts with a service date (DATED_MARTS in api/routers/downloads.py): filterable by date, newest rows first.
@@ -37,6 +48,7 @@ const DATED_MARTS = new Set([
   "mart_service_delivered_by_route_day",
   "mart_wait_by_route_day",
   "mart_trip_runtime_by_route_day",
+  "mart_alerts_by_route_day",
 ]);
 
 const label = "block text-sm font-extrabold text-wl-navy mb-1.5";

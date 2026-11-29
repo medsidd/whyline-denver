@@ -10,7 +10,7 @@ WhyLine Denver is a Python/SQL transit warehouse served by FastAPI and a Next.js
   → BigQuery raw_denver (explicit schemas + loader metadata)
   → dbt stg_denver (silver: source-conformed staging)
   → dbt core_denver (gold core: Kimball dimensions, facts, bridges)
-  → dbt mart_denver (gold serving: 35 marts; 20 app marts, 2 live views)
+  → dbt mart_denver (gold serving: 35 marts; 31 app marts, 2 live views)
 
 BigQuery mart_denver → FastAPI → Next.js /app
 ```
@@ -20,7 +20,7 @@ BigQuery mart_denver → FastAPI → Next.js /app
 | Source ingestion | `src/whyline/ingest/`: 16 standalone argparse CLIs (see [data pipeline](DATA_PIPELINE.md#ingestion)), shared retry/I/O utilities, local or GCS output. Raw snapshots preserve source lineage. The continuous GTFS-RT poller (`gtfs_rt_stream`) is a long-running VM process: it derives stop visits itself and archives every feed payload. |
 | Loading | `load/bq_load.py` and `registry.py`: explicit ordered schemas, metadata, MD5-based skipping. Raw CSVs are normalized extracts, not universally untouched source records. |
 | Transformation | Medallion layers: 25 silver staging models, 33 gold-core models (eight dimensions, 21 facts, four bridges: Type 2 GTFS dimensions with surrogate keys and Unknown members; incremental schedule, stop-visit and trip-status facts; nightly crash, weather, demographics and other facts), and 35 serving marts built only from gold core. Three legacy models are disabled since the stop-visit cutover. See the [model reference](../../dbt/models/README.md). |
-| Published schema | `DbtArtifacts` reads manifest/catalog. Models must have `config.meta.allow_in_app` and be in `sync/constants.py`: the 20 `ALLOWLISTED_MARTS` or the 2 `LIVE_MARTS` (live views). |
+| Published schema | `DbtArtifacts` reads manifest/catalog. Models must have `config.meta.allow_in_app` and be in `sync/constants.py`: the 31 `ALLOWLISTED_MARTS` or the 2 `LIVE_MARTS` (live views). |
 | HTTP | Five routers in `api/routers/` (health, filters including `/routes/shapes`, sql, query, downloads), registered under `/api`; request/response models in `api/models.py`. |
 | Presentation | Next.js 15, React 19, Zustand, TanStack Query, Recharts, Deck.gl/MapLibre, CodeMirror. |
 

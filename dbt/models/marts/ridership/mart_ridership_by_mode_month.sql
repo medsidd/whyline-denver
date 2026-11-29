@@ -1,4 +1,4 @@
-{{ config(materialized='table', meta={"allow_in_app": false}) }}
+{{ config(materialized='table', meta={"allow_in_app": true}) }}
 
 {#
 RTD ridership and service by mode and month from the National Transit Database: boardings

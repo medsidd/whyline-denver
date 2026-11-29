@@ -1,11 +1,11 @@
-{{ config(materialized='table', meta={"allow_in_app": false}) }}
+{{ config(materialized='table', meta={"allow_in_app": true}) }}
 
 {#
 Reliability by the weather in the hour the vehicle reached the stop, per route, over the last
 weather_hourly_window_days service dates: precipitation band, whether snow was falling, and
 temperature band. delta_pct_on_time compares each level with the route's dry, not-snowing or
 0-30 C baseline. Hourly weather is modelled at the airport, and association is not causation.
-Published after the stop-visit review.
+In the app since 2026-11-28.
 #}
 {% set window_days = var('weather_hourly_window_days', 90) %}
 
