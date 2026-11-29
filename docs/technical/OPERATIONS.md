@@ -1048,6 +1048,8 @@ Eleven marts move into the app: the R2–R4 marts of the [metrics plan](plans/me
 2. Check: `curl -s https://whylinedenver-api-1058998667347.us-central1.run.app/api/models | grep -o '"name":"mart_[a-z_]*"' | wc -l` prints 33, then on the site ask "Which stops are closed right now?" and download "Stop scorecard".
 3. Merge the PR; Vercel deploys the frontend.
 
+**Done** (UTC): the owner deployed revision `whylinedenver-api-00024-d8g` at 02:34 on November 29 (100% of traffic, `GEMINI_MODEL=gemini-3.5-flash-lite`), then [#174](https://github.com/medsidd/whyline-denver/pull/174) merged and Vercel deployed the frontend. Readback: `/api/models` lists 33 tables; generating "Which stops are closed right now?" wrote SQL on `mart_stop_closures` with `is_closure AND is_active_now`; a run on `mart_route_scorecard` returned rows with route names; the `mart_stop_scorecard` download and a dated `mart_alerts_by_route_day` download returned 200; the landing page and dashboard show the two new topic cards and the attribution page the Veo and FTA credits.
+
 ### Query usage report
 
 From release R1 of the [metrics plan](plans/metrics-implementation.md), the first API image with WP0's change, every query run on Cloud Run also logs one JSON line, `jsonPayload.event="query"`. It records the marts used, the ready-made question number if one was run unedited, row count, status and latency. Question and SQL text are hashed. A weekly read-only summary:
