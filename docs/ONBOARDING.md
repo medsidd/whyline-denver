@@ -65,7 +65,7 @@ Then open the folders and match them to the architecture:
 | `dbt/models/` | SQL transformations: `staging/`, `core/`, `marts/` | [dbt/models/README.md](../dbt/models/README.md) |
 | `src/whyline/` (top level) | `sql_guardrails.py` (text checks), `llm.py` (prompt, Gemini, table qualification), `prebuilt.py` (the 9 ready-made questions), `logs.py` (query log and caches) | `prebuilt.py` |
 | `src/whyline/engines/bigquery_engine.py` | Dry run, the allowed-table check, execution with a byte cap | the whole file (short) |
-| `src/whyline/semantics/` | Reads dbt's manifest/catalog to know which marts and columns the app may use | `dbt_artifacts.py` |
+| `src/whyline/semantics/` | Reads dbt's manifest (which marts, descriptions) and catalog (real columns and types) | `dbt_artifacts.py` |
 | `src/whyline/sync/` | The app's mart list and the "Data updated" freshness record | `constants.py` |
 | `api/` | FastAPI app: `main.py`, `models.py` (request/response contract), `routers/` | `routers/sql.py`, `routers/query.py` |
 | `frontend/` | Next.js 15 / React 19 dashboard | `src/app/app/page.tsx`, `src/lib/api.ts`, `src/store/dashboardStore.ts` |
@@ -126,7 +126,7 @@ This is the most useful exercise in the guide. Pick "Which routes had the most d
 
 1. **Browser.** `frontend/src/components/steps/Step1QuestionInput.tsx` calls `generateSql` in `frontend/src/lib/api.ts`, which POSTs `/api/sql/generate`. `frontend/next.config.mjs` rewrites `/api/*` to the API (`API_BASE_URL`), so the browser never talks to Cloud Run directly.
 2. **Generate.** `api/routers/sql.py::generate_sql`:
-   - builds a prompt (`src/whyline/llm.py::build_prompt`) from the question, the filters, today's Denver date and a schema brief made from dbt's catalog;
+   - builds a prompt (`src/whyline/llm.py::build_prompt`) from the question, the filters, today's Denver date and a schema brief made from dbt's manifest and catalog (each mart's columns with their types);
    - calls Gemini (`call_provider`);
    - injects the filter-rail predicates (`_add_filter_clauses`);
    - runs the text checks (`src/whyline/sql_guardrails.py::sanitize_sql`);

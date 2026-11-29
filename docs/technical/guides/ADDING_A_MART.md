@@ -13,6 +13,7 @@ Build serving marts from gold core only (`ref('dim_*')`, `ref('fct_*')`, `ref('b
 | `src/whyline/sync/constants.py` | Add to `ALLOWLISTED_MARTS`; API schema exposure requires both this list and manifest config metadata |
 | `api/routers/downloads.py` | Add to `MART_OPTIONS` if CSV downloads are intended; `ALLOWED_MARTS` is derived from that list |
 | `frontend/src/types/api.ts` and DownloadPanel consumers | Update the frontend mart options/types if exposing the new download |
+| `dbt/target/catalog.json` | Regenerate after any column change: the API and the SQL prompt see only the catalog's columns, and `test_committed_catalog_matches_documented_columns` fails until the catalog and YAML agree |
 | Tests/fixtures and docs | Model grain, incremental/late changes, schema exposure, public definitions |
 
 Read actual consumers with `rg` before editing these names.
@@ -36,6 +37,6 @@ PYTHONPATH=src python -m tools.dbt_with_env test --project-dir dbt --target prod
 
 Replace the example name. A leading `+` includes ancestors; a trailing `+` includes descendants. Running an existing model with `--full-refresh` is not a read-only verification step and may be expensive.
 
-After a build, regenerate or obtain matching manifest/catalog artifacts, redeploy the API (its image carries them), and verify `/api/models` plus a real query. Check CSV download separately if enabled. For new visualization columns, inspect `frontend/src/lib/chartLogic.ts` and result rendering rather than assuming any shape produces a useful chart.
+After a build, regenerate or obtain matching manifest/catalog artifacts (`dbt parse`, then `dbt docs generate --no-compile`, which reads only BigQuery metadata), redeploy the API (its image carries them), and verify `/api/models` plus a real query. Check CSV download separately if enabled. For new visualization columns, inspect `frontend/src/lib/chartLogic.ts` and result rendering rather than assuming any shape produces a useful chart.
 
 Shared SQL fixes used by realtime processing must reach the realtime image (job and VM) as well as the GitHub batch workflows. Follow [deployment](../DEPLOYMENT.md) and verify the deployed image and actual served data.

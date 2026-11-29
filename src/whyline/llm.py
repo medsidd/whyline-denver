@@ -23,7 +23,11 @@ def build_schema_brief(models: Mapping[str, ModelInfo], *, max_columns: int | No
     lines: list[str] = []
     for model in sorted(models.values(), key=lambda m: m.name):
         description = (model.description or "")[:80]
-        column_names = ", ".join(list(model.columns.keys())[:max_columns])
+        # Types tell the model a DATE from a TIMESTAMP, which date filters depend on.
+        column_names = ", ".join(
+            f"{name} {info.type}" if info.type else name
+            for name, info in list(model.columns.items())[:max_columns]
+        )
         line = f"{model.name}: {description} | cols: {column_names}"
         lines.append(line.strip())
     return "\n".join(lines)
@@ -71,7 +75,7 @@ def build_prompt(question: str, filters: Mapping[str, Any] | None, schema_brief:
         "- Service alerts (mart_alerts_by_route_day, mart_stop_closures) start on 2026-11-02 and describe what RTD announced, not what happened. Stops closed now: is_closure AND is_active_now.\n"
         "- mart_reported_vs_measured_by_month: compare only rows where rtd_pct_on_time and whyline_pct_on_time are both not null. RTD publishes about two months late and WhyLine measures from 2026-10-29, so the explanation must say the result is empty until a month has both.\n"
         "- When ranking by a metric (worst, best, fewest, most), exclude rows where that metric is NULL.\n"
-        "- Category values: mart_job_access_by_tract.departure_window is weekday_am_peak, weekday_midday, weekday_evening or saturday_midday; mart_micromobility_access_by_stop has day_type weekday or weekend and period early, am_peak, midday, pm_peak, evening or night; mart_weather_impacts_hourly.factor is precipitation, snowfall or temperature with level none, light, moderate or heavy (precipitation), not_snowing or snowing, or below_-10, -10_to_0, 0_to_30 or 30_plus (temperature, degrees C); mart_service_equity_by_group.group_type is disproportionately_impacted (impacted, not_impacted) or doti_equity_group (1 to 6); mart_reported_vs_measured_by_month.service is all_bus, light_rail, commuter_rail_abg or commuter_rail_n; alert effect is NO_SERVICE, DETOUR, OTHER_EFFECT or UNKNOWN_EFFECT.\n"
+        "- Category values: mart_job_access_by_tract.departure_window is weekday_am_peak, weekday_midday, weekday_evening or saturday_midday; mart_micromobility_access_by_stop has day_type weekday or weekend and period early, am_peak, midday, pm_peak, evening or night; mart_weather_impacts_hourly.factor is precipitation, snowfall or temperature with level none, light, moderate or heavy (precipitation), not_snowing or snowing, or below_-10, -10_to_0, 0_to_30 or 30_plus (temperature, degrees C); mart_service_equity_by_group.group_type is disproportionately_impacted (impacted, not_impacted) or doti_equity_group (1 to 6); mart_reported_vs_measured_by_month.service is all_bus, light_rail, commuter_rail_abg or commuter_rail_n; alert effect is NO_SERVICE, DETOUR, OTHER_EFFECT or UNKNOWN_EFFECT; mart_ridership_by_mode_month.mode_group is Bus or Rail and mode_name is Bus, Light rail, Commuter rail, Demand response or Vanpool.\n"
         "- mart_ridership_by_mode_month boardings are monthly unlinked trips by mode from the National Transit Database, about two months behind; there are no boardings by route or stop.\n\n"
         f"Question: {question}\n"
         "User filters (values only):\n"

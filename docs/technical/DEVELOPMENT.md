@@ -31,7 +31,7 @@ mkdir -p data
 gcloud storage cp gs://whylinedenver-raw/state/sync_state.json data/sync_state.json
 ```
 
-API model/schema operations also need `dbt/target/manifest.json` and `catalog.json`. Obtain matching artifacts from the successful CI/nightly artifact outputs or generate them against BigQuery when cloud access is intended. A checked-in/generated local snapshot may be stale; compare `/api/models` with the [model inventory](../../dbt/models/README.md). `make dbt-artifacts` can run compile/parse/docs generation if artifacts are missing and credentials are present. It is not offline setup.
+API model/schema operations also need `dbt/target/manifest.json` and `catalog.json`; the catalog decides which columns the API and the SQL prompt see. Obtain matching artifacts from the successful CI/nightly artifact outputs or generate them against BigQuery when cloud access is intended. A checked-in/generated local snapshot may be stale; compare `/api/models` with the [model inventory](../../dbt/models/README.md). `make dbt-artifacts` can run compile/parse/docs generation if artifacts are missing and credentials are present. It is not offline setup.
 
 ### Start the application
 

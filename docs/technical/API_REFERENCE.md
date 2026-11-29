@@ -11,7 +11,7 @@ FastAPI registers five routers under `/api` in `api/main.py`. `api/models.py` is
 | `GET /api/filters` | Route IDs, weather bins, available minimum/maximum service dates |
 | `GET /api/filters/stops` | Stop lookup list (`stop_id`, `stop_name`, `lat`, `lon`) |
 | `GET /api/routes/shapes?ids=15,0` | Lines for up to 10 route IDs (comma-separated, request order): `route_id`, `direction_id`, `path` as `[lon, lat]` pairs, one entry per line part. Reads `mart_route_shapes` once per process every 6 hours; invalid or unknown IDs are skipped, and the answer is empty if the table can't be read |
-| `GET /api/models` | Allowed model names, qualified names, descriptions, and column metadata from dbt artifacts |
+| `GET /api/models` | Allowed model names, qualified names, descriptions, and columns: the catalog's columns in table order, each with its BigQuery type and YAML description |
 | `POST /api/sql/generate` | Generate SQL using the selected provider, add the filter predicates, check it and qualify table names |
 | `POST /api/sql/validate` | Check SQL and dry-run it on BigQuery (estimate plus BigQuery's own statement and table check) |
 | `POST /api/sql/prebuilt/{index}` | A ready-made question's SQL with the filters it supports, checked and qualified |
