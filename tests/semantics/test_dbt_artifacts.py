@@ -139,3 +139,11 @@ def test_committed_catalog_matches_documented_columns(artifacts: DbtArtifacts) -
                 "catalog_only": sorted(table - documented),
             }
     assert not stale, f"Regenerate dbt/target/catalog.json (dbt docs generate): {stale}"
+
+
+def test_app_exposure_lists_every_table_the_app_reads(artifacts: DbtArtifacts) -> None:
+    # dbt docs and `dbt ls --select +exposure:whyline_denver_app` use it to show what the app needs.
+    exposure = artifacts.manifest["exposures"]["exposure.whyline_denver_dbt.whyline_denver_app"]
+    reads = {node.split(".")[-1] for node in exposure["depends_on"]["nodes"]}
+    # mart_route_shapes is read by /api/routes/shapes, not by visitor SQL.
+    assert reads == set(ALLOWLISTED_MARTS) | set(LIVE_MARTS) | {"mart_route_shapes"}

@@ -11,6 +11,7 @@ Build serving marts from gold core only (`ref('dim_*')`, `ref('fct_*')`, `ref('b
 | `dbt/models/marts/<domain>/mart_*.sql` | SQL, materialization, stable grain/key, `meta={'allow_in_app': true}` for app exposure |
 | Relevant schema YAML | A description for every column (units, nullability), and quality tests. `persist_docs` copies them to BigQuery, so an undescribed column shows blank there |
 | `src/whyline/sync/constants.py` | Add to `ALLOWLISTED_MARTS`; API schema exposure requires both this list and manifest config metadata |
+| `dbt/models/exposures.yml` | Add a `ref()` to the `whyline_denver_app` exposure; a test fails until it matches the allowlist |
 | `api/routers/downloads.py` | Add to `MART_OPTIONS` if CSV downloads are intended; `ALLOWED_MARTS` is derived from that list |
 | `frontend/src/types/api.ts` and DownloadPanel consumers | Update the frontend mart options/types if exposing the new download |
 | `dbt/target/catalog.json` | Regenerate after any column change: the API and the SQL prompt see only the catalog's columns, and `test_committed_catalog_matches_documented_columns` fails until the catalog and YAML agree |
