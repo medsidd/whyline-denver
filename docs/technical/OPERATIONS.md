@@ -1060,6 +1060,8 @@ Checked with `gemini-3.5-flash-lite` and the deployed key: 12 questions through 
 
 Owner step: redeploy the API (`GEMINI_MODEL=gemini-3.5-flash-lite make api-deploy` from `main`); the brief is built at startup. Nothing else changes.
 
+**Done:** revision `whylinedenver-api-00025-wmc` (04:42 UTC, 100% of traffic, `gemini-3.5-flash-lite`). `/api/models` lists 33 tables with columns in table order and a type on every column (none untyped); "Which stop closures started in the last 7 days?" generated a `TIMESTAMP_SUB` filter on `from_ts`, the TIMESTAMP column.
+
 ### Query usage report
 
 From release R1 of the [metrics plan](plans/metrics-implementation.md), the first API image with WP0's change, every query run on Cloud Run also logs one JSON line, `jsonPayload.event="query"`. It records the marts used, the ready-made question number if one was run unedited, row count, status and latency. Question and SQL text are hashed. A weekly read-only summary:
