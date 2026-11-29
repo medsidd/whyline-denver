@@ -11,6 +11,8 @@ import pytest
 from whyline.semantics.dbt_artifacts import DbtArtifacts
 from whyline.sync.constants import ALLOWLISTED_MARTS, LIVE_MARTS
 
+ROOT = Path(__file__).resolve().parents[2]
+
 
 @pytest.fixture(scope="module")
 def artifacts(tmp_path_factory) -> DbtArtifacts:
@@ -54,13 +56,18 @@ def artifacts(tmp_path_factory) -> DbtArtifacts:
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    # A minimal catalog fixture exercises warehouse type merging without contacting BQ.
+    # A minimal catalog fixture exercises warehouse type merging without contacting BQ: one
+    # documented column is missing from the table, and one table column is undocumented.
     (target_path / "catalog.json").write_text(
         json.dumps(
             {
                 "nodes": {
                     "model.previous_project.mart_reliability_by_route_day": {
-                        "columns": {"service_date_mst": {"type": "DATE"}}
+                        "columns": {
+                            "route_id": {"type": "STRING", "index": 2},
+                            "service_date_mst": {"type": "DATE", "index": 1},
+                            "added_in_sql_only": {"type": "INT64", "index": 3, "comment": "c"},
+                        }
                     }
                 }
             }
@@ -90,3 +97,45 @@ def test_columns_and_descriptions_loaded(artifacts: DbtArtifacts) -> None:
     assert columns["service_date_mst"].type in {"DATE", "DATE32"}
     assert "route_id" in columns
     assert columns["route_id"].description
+
+
+def test_catalog_sets_the_columns(artifacts: DbtArtifacts) -> None:
+    columns = artifacts.allowed_models()["mart_reliability_by_route_day"].columns
+    # Table order from the catalog; a documented column the table lacks is dropped.
+    assert list(columns) == ["service_date_mst", "route_id", "added_in_sql_only"]
+    assert columns["added_in_sql_only"].description == "c"
+
+
+def test_model_without_catalog_entry_keeps_documented_columns(artifacts: DbtArtifacts) -> None:
+    columns = artifacts.allowed_models()["mart_route_scorecard"].columns
+    assert "pct_on_time" in columns
+    assert columns["pct_on_time"].type is None
+
+
+def test_schema_brief_names_column_types(artifacts: DbtArtifacts) -> None:
+    from whyline.llm import build_schema_brief
+
+    brief = build_schema_brief(artifacts.allowed_models())
+    line = next(x for x in brief.splitlines() if x.startswith("mart_reliability_by_route_day:"))
+    assert line.endswith("cols: service_date_mst DATE, route_id STRING, added_in_sql_only INT64")
+    scorecard = next(x for x in brief.splitlines() if x.startswith("mart_route_scorecard:"))
+    assert ", pct_on_time," in scorecard  # untyped without a catalog entry
+
+
+def test_committed_catalog_matches_documented_columns(artifacts: DbtArtifacts) -> None:
+    # The API image ships dbt/target/catalog.json; a column added to a mart's SQL and YAML
+    # reaches the prompt only after `dbt docs generate` refreshes it.
+    catalog = json.loads((ROOT / "dbt" / "target" / "catalog.json").read_text())
+    tables = {k.split(".")[-1]: set(v["columns"]) for k, v in catalog["nodes"].items()}
+    stale = {}
+    for node in artifacts.manifest["nodes"].values():
+        if node.get("resource_type") != "model" or node["name"] not in artifacts.allowed_models():
+            continue
+        documented = set(node.get("columns") or {})
+        table = tables.get(node["name"], set())
+        if documented != table:
+            stale[node["name"]] = {
+                "documented_only": sorted(documented - table),
+                "catalog_only": sorted(table - documented),
+            }
+    assert not stale, f"Regenerate dbt/target/catalog.json (dbt docs generate): {stale}"

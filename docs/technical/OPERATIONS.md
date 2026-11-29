@@ -1050,6 +1050,16 @@ Eleven marts move into the app: the R2–R4 marts of the [metrics plan](plans/me
 
 **Done** (UTC): the owner deployed revision `whylinedenver-api-00024-d8g` at 02:34 on November 29 (100% of traffic, `GEMINI_MODEL=gemini-3.5-flash-lite`), then [#174](https://github.com/medsidd/whyline-denver/pull/174) merged and Vercel deployed the frontend. Readback: `/api/models` lists 33 tables; generating "Which stops are closed right now?" wrote SQL on `mart_stop_closures` with `is_closure AND is_active_now`; a run on `mart_route_scorecard` returned rows with route names; the `mart_stop_scorecard` download and a dated `mart_alerts_by_route_day` download returned 200; the landing page and dashboard show the two new topic cards and the attribution page the Veo and FTA credits.
 
+### Schema brief from the catalog, November 29, 2026 (UTC)
+
+The SQL prompt's schema brief now takes each app mart's columns from `dbt/target/catalog.json` (the real BigQuery tables, in table order) and names each column's type (`service_date_mst DATE`, `from_ts TIMESTAMP`). Before, it listed the union of manifest and catalog columns without types, so a column documented in YAML but dropped from the SQL would have reached the prompt. The manifest still decides which marts are allowed and supplies descriptions. On the current artifacts the two files agree for all 33 tables, so no column changes; the brief grows from 10,856 to 14,219 characters (about 850 tokens a prompt).
+
+A new test (`test_committed_catalog_matches_documented_columns`) fails CI when a mart's YAML columns and the checked-in catalog differ, which is the reminder to run `dbt docs generate`.
+
+Checked with `gemini-3.5-flash-lite` and the deployed key: 12 questions through generate and run, including yesterday, last week, the last 7 days, this month and the last hour. 11 ran first time; the route 15 day-by-day question named two columns the route-day mart doesn't have, and ran on retry. Light-rail ridership filtered `mode_group = 'light_rail'` (empty), so the prompt now lists the ridership mode values.
+
+Owner step: redeploy the API (`GEMINI_MODEL=gemini-3.5-flash-lite make api-deploy` from `main`); the brief is built at startup. Nothing else changes.
+
 ### Query usage report
 
 From release R1 of the [metrics plan](plans/metrics-implementation.md), the first API image with WP0's change, every query run on Cloud Run also logs one JSON line, `jsonPayload.event="query"`. It records the marts used, the ready-made question number if one was run unedited, row count, status and latency. Question and SQL text are hashed. A weekly read-only summary:

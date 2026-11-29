@@ -20,7 +20,7 @@ BigQuery mart_denver → FastAPI → Next.js /app
 | Source ingestion | `src/whyline/ingest/`: 16 standalone argparse CLIs (see [data pipeline](DATA_PIPELINE.md#ingestion)), shared retry/I/O utilities, local or GCS output. Raw snapshots preserve source lineage. The continuous GTFS-RT poller (`gtfs_rt_stream`) is a long-running VM process: it derives stop visits itself and archives every feed payload. |
 | Loading | `load/bq_load.py` and `registry.py`: explicit ordered schemas, metadata, MD5-based skipping. Raw CSVs are normalized extracts, not universally untouched source records. |
 | Transformation | Medallion layers: 25 silver staging models, 33 gold-core models (eight dimensions, 21 facts, four bridges: Type 2 GTFS dimensions with surrogate keys and Unknown members; incremental schedule, stop-visit and trip-status facts; nightly crash, weather, demographics and other facts), and 35 serving marts built only from gold core. Three legacy models are disabled since the stop-visit cutover. See the [model reference](../../dbt/models/README.md). |
-| Published schema | `DbtArtifacts` reads manifest/catalog. Models must have `config.meta.allow_in_app` and be in `sync/constants.py`: the 31 `ALLOWLISTED_MARTS` or the 2 `LIVE_MARTS` (live views). |
+| Published schema | `DbtArtifacts` reads both dbt artifacts. The manifest (from `dbt parse`) says which models the app may use, their qualified names and their YAML descriptions; the catalog (from `dbt docs generate`, read from BigQuery) gives each table's real columns, in table order, with types. A column documented in YAML but not in the table is left out; one the catalog lacks entirely falls back to its documented columns, untyped. Models must have `config.meta.allow_in_app` and be in `sync/constants.py`: the 31 `ALLOWLISTED_MARTS` or the 2 `LIVE_MARTS` (live views). |
 | HTTP | Five routers in `api/routers/` (health, filters including `/routes/shapes`, sql, query, downloads), registered under `/api`; request/response models in `api/models.py`. |
 | Presentation | Next.js 15, React 19, Zustand, TanStack Query, Recharts, Deck.gl/MapLibre, CodeMirror. |
 
@@ -34,7 +34,7 @@ Until November 19, 2026 the nightly build also exported the 20 app marts to Parq
 
 ## Query boundary
 
-Generation sends the user's question, filters, and schema brief to the configured LLM. Gemini is implemented; stub mode returns canned queries. OpenAI and Anthropic provider names raise `NotImplementedError`.
+Generation sends the user's question, filters, and schema brief to the configured LLM. The brief (`llm.build_schema_brief`) is one line per model: its name, the first 80 characters of its description, and each column with its BigQuery type (`service_date_mst DATE`), so the model can tell a DATE from a TIMESTAMP when it filters dates. Column descriptions stay out of the prompt. Gemini is implemented; stub mode returns canned queries. OpenAI and Anthropic provider names raise `NotImplementedError`.
 
 Generation, validation, and execution apply `sanitize_sql()`. It checks SELECT/WITH shape, single-statement syntax, denylisted write keywords, allowed table references and BigQuery namespaces. It adds `LIMIT 5000` only when there is no numeric limit. Existing limits are preserved in the SQL; the API fetches at most 10,000 rows for a query, and the scan is bounded separately (`MAX_BYTES_BILLED`, a 120-second job timeout).
 

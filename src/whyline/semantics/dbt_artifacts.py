@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, Iterable
+from typing import Any, Dict
 
 from whyline.config import Settings
 from whyline.sync import ALLOWLISTED_MARTS, LIVE_MARTS
@@ -89,30 +89,27 @@ class DbtArtifacts:
         manifest_node: dict[str, Any],
         catalog_entry: dict[str, Any] | None,
     ) -> Dict[str, ColumnInfo]:
-        manifest_columns = manifest_node.get("columns", {}) or {}
-        catalog_columns = catalog_entry.get("columns", {}) if catalog_entry else {}
+        """The table's real columns, in table order, with BigQuery types and YAML descriptions.
 
-        column_names = self._merge_column_names(manifest_columns, catalog_columns)
+        The catalog is read from BigQuery, so a column documented in YAML but no longer in the
+        table is left out, and an undocumented one is kept. A model the catalog doesn't have yet
+        falls back to its documented columns, without types.
+        """
+        manifest_columns = manifest_node.get("columns", {}) or {}
+        catalog_columns = (catalog_entry or {}).get("columns", {}) or {}
+        if catalog_columns:
+            names = sorted(catalog_columns, key=lambda n: catalog_columns[n].get("index", 0))
+        else:
+            names = list(manifest_columns)
         columns: Dict[str, ColumnInfo] = {}
-        for col_name in column_names:
+        for col_name in names:
             manifest_col = manifest_columns.get(col_name, {})
             catalog_col = catalog_columns.get(col_name, {})
             columns[col_name] = ColumnInfo(
                 type=catalog_col.get("type") or manifest_col.get("data_type"),
-                description=manifest_col.get("description") or catalog_col.get("description"),
+                description=manifest_col.get("description") or catalog_col.get("comment"),
             )
         return columns
-
-    @staticmethod
-    def _merge_column_names(*column_dicts: Iterable[dict[str, Any]]) -> list[str]:
-        names: list[str] = []
-        seen: set[str] = set()
-        for columns in column_dicts:
-            for name in columns:
-                if name not in seen:
-                    seen.add(name)
-                    names.append(name)
-        return names
 
 
 __all__ = ["DbtArtifacts", "ModelInfo", "ColumnInfo"]
