@@ -1,9 +1,9 @@
-{{ config(materialized='table', cluster_by=['route_id'], meta={"allow_in_app": false}) }}
+{{ config(materialized='table', cluster_by=['route_id'], meta={"allow_in_app": true}) }}
 
 {#
 How much of each day each route was under a service alert, by effect: alerts in effect, alert
 hours (each alert's overlap with the local day, so two alerts at once count twice), and stops
-named. Days run from alerts_start (when snapshots began) to today. Published with release R2.
+named. Days run from alerts_start (when snapshots began) to today. In the app since 2026-11-28.
 #}
 with intervals as (
     select distinct

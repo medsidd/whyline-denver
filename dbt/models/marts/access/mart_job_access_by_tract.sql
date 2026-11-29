@@ -1,11 +1,11 @@
-{{ config(materialized='table', meta={"allow_in_app": false}) }}
+{{ config(materialized='table', meta={"allow_in_app": true}) }}
 
 {#
 How many jobs can I reach by transit? Per census tract in the RTD counties and departure
 window: jobs reachable within 30, 45 and 60 minutes by walking and transit, as counts and as a
 share of the region's jobs. Travel times come from the published schedule, not from what ran;
 jobs are LEHD LODES workplace counts. Denver tracts also carry their EnviroScreen percentile.
-Published with release R3.
+In the app since 2026-11-28.
 #}
 with access as (
     select

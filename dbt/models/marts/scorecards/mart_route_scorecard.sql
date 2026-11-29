@@ -1,11 +1,11 @@
-{{ config(materialized='table', meta={"allow_in_app": false}) }}
+{{ config(materialized='table', meta={"allow_in_app": true}) }}
 
 {#
 "Report card for route 15": one row per route, both directions together, over the last
 scorecard_window_days service dates: scheduled frequency and span, on-time share and excess wait,
 delivered and likely-missed trips, prediction accuracy, crowding, run-time reliability and alert
 hours. Each measured component comes with its count; a missing component stays NULL, never 0.
-Published with release R4.
+In the app since 2026-11-28.
 #}
 {% set window_days = var('scorecard_window_days', 28) %}
 {% set since = "date_sub(current_date('America/Denver'), interval " ~ window_days ~ " day)" %}

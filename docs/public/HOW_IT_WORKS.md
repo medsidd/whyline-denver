@@ -8,7 +8,7 @@ The poller's results load every 15 minutes. Nightly jobs refresh other extracts,
 
 ## 2. Build analysis tables
 
-The loader writes explicit raw schemas into BigQuery and tracks identical files to avoid redundant loads. dbt SQL models clean and join the sources into 20 tables the dashboard can query (reliability, waits, missed trips, speeds, crowding, prediction accuracy, weather, crashes, sidewalk access, equity, scheduled service, and stop and route reference tables) and two live views over the newest realtime load.
+The loader writes explicit raw schemas into BigQuery and tracks identical files to avoid redundant loads. dbt SQL models clean and join the sources into 31 tables the dashboard can query (reliability, waits, missed trips, speeds, crowding, prediction accuracy, daily and hourly weather, crashes, the street around each stop, sidewalk access, equity, jobs reachable by transit, scooters near stops, service alerts and closures, ridership, RTD's reported on-time figures, stop and route report cards, scheduled service, and stop and route reference tables) and two live views over the newest realtime load.
 
 Source geometry and demographic indicators provide context for transit stops. Those joins do not establish an individual's experience or a causal relationship. [The glossary](METRICS_GLOSSARY.md) explains the formulas and limitations.
 

@@ -17,7 +17,7 @@ Public sources ──► Python ingestion ──► GCS raw files ──► BigQ
                      stg_denver (staging) ──► core_denver (dims, facts) ──► mart_denver (35 marts)
                                                                                  │
      Browser ──► Next.js on Vercel ──/api/*──► FastAPI on Cloud Run ──► BigQuery mart_denver
-     (frontend/)      (rewrites)              (api/, src/whyline)       (20 app marts + 2 live views)
+     (frontend/)      (rewrites)              (api/, src/whyline)       (31 app marts + 2 live views)
 
 Live data: a poller VM reads RTD's feeds every 15 s ──► 15-minute batches ──► realtime-load job
 (Cloud Run) loads them and rebuilds the stop-visit tables, so "right now" questions trail by 15–30 min.
@@ -225,7 +225,7 @@ The working rules:
 
 | Term | Meaning |
 |---|---|
-| App marts | The 20 tables in `sync/constants.py::ALLOWLISTED_MARTS` that the app may query, plus 2 live views (`LIVE_MARTS`) |
+| App marts | The 31 tables in `sync/constants.py::ALLOWLISTED_MARTS` that the app may query, plus 2 live views (`LIVE_MARTS`) |
 | Live views | `mart_vehicles_now`, `mart_stop_visits_recent`: read the newest 15-minute load directly |
 | Stop visit | One bus at one stop on one trip on one service day, timed by the poller (`fct_stop_visit`) |
 | `data_version` | How a stop visit was measured: `stream_v1` from October 29, 2026, older days sampled |

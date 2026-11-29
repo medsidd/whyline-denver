@@ -591,6 +591,14 @@ Between releases, merged marts build in BigQuery and are tested nightly, but the
   - The SQL generator is told not to compare `pct_on_time` across methods, and to return coverage columns with rates.
 - **Order:** the API goes first, because the frontend deploys on merge and would otherwise offer questions and downloads that the running API rejects. The running API is still the October 27 image, so WP0's query-log line and the snow-question fix also arrive with R1.
 
+**As built, R2–R4 together (2026-11-28):**
+- **Published:** eleven marts. R2: `mart_stop_walk_safety`, `mart_service_equity_by_group`, `mart_alerts_by_route_day`, `mart_stop_closures`. R3: `mart_ridership_by_mode_month`, `mart_weather_impacts_hourly`, `mart_reported_vs_measured_by_month`, `mart_job_access_by_tract`. R4: `mart_stop_scorecard`, `mart_route_scorecard`. Also `mart_micromobility_access_by_stop`, under the November 2 decision to publish Veo aggregates with credit.
+- **Held back:** `mart_transit_lane_speed_by_week`, still with no lane opening inside the data.
+- **Dashboard:** all eleven are in the table downloads (the alerts mart with a date filter). Two new topic cards, "Alerts and closures" and "Report cards and ridership", and the weather, safety and equity cards name the new data. The attribution page credits Veo, the FTA's National Transit Database, LODES and OpenStreetMap routing. No new ready-made questions.
+- **AI rules:** the scorecards answer "how is this stop or route doing"; which marts cover Denver stops only; alerts start on 2026-11-02; compare RTD's figures only in months that have both; leave NULLs out of rankings; and the category values of the new marts' filter columns.
+- **Checks:** row counts, grain and value ranges of all eleven ([operations](../OPERATIONS.md#releases-r2r4-november-28-2026-utc)), and 12 dashboard-style questions generated with Gemini, every one passing the BigQuery dry run.
+- **Order:** as for R1, the API deploy goes before the merge.
+
 ## Sequence and timing
 
 | Order | Work package | Why now | Depends on |
@@ -629,8 +637,8 @@ Between releases, merged marts build in BigQuery and are tested nightly, but the
 Status on 2026-11-06:
 
 1. Image updates for `realtime-load` after WP8 and WP14 merge. **Done** at about 17:45 UTC: both jobs now run `@sha256:c3fc6733…`.
-1a. One API redeploy per release (R1–R4): `gcloud run services update whylinedenver-api` with the digest I build. The permission check blocks me from running it. **R1 done** on 2026-11-06 (revision `whylinedenver-api-00014-vnh`, image `@sha256:2efd070f…6505d4b1`); the checks and the follow-up fixes are in [operations](../OPERATIONS.md). R2–R4 to follow.
-2. The records request to RTD for route and stop boardings and stop amenities (WP11 and WP16). The text is ready in [the records request](rtd-records-request.md). **Deferred by the owner** on 2026-11-02.
+1a. One API redeploy per release (R1–R4): `gcloud run services update whylinedenver-api` with the digest I build. The permission check blocks me from running it. **R1 done** on 2026-11-06 (revision `whylinedenver-api-00014-vnh`, image `@sha256:2efd070f…6505d4b1`); the checks and the follow-up fixes are in [operations](../OPERATIONS.md). R2–R4 were built together on 2026-11-28 (above); their API deploy is in [operations](../OPERATIONS.md#releases-r2r4-november-28-2026-utc).
+2. The records request to RTD for route and stop boardings and stop amenities (WP11 and WP16). The text is ready in [the records request](rtd-records-request.md). Deferred on 2026-11-02, then sent on 2026-11-07 as RTD-2026-1065; RTD released items 1, 2 and 4 on 2026-11-22 ([operations](../OPERATIONS.md#rtd-records-released-november-22-2026-utc)).
 3. A monthly link to each new RTD operations PDF (WP10). **Not needed:** the board briefing documents page links every report.
 4. Approving the cutover on November 5, which unlocks publishing WP1–WP5. **Done:** approved 2026-11-05 and deployed 2026-11-06 ([operations](../OPERATIONS.md)). The review includes the frequent-route lateness check (route 15) added to §6 of the [stop-visit plan](realtime-stop-visits.md).
 5. Rebuilding the route-day weather history before #71. **Done** at about 22:00 UTC.

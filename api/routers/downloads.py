@@ -46,6 +46,17 @@ MART_OPTIONS: list[tuple[str, str]] = [
     ("mart_wait_by_route_day", "Wait time by route & day"),
     ("mart_segment_speed_by_hour", "Speed between stops by hour"),
     ("mart_trip_runtime_by_route_day", "Trip run time by route & day"),
+    ("mart_stop_walk_safety", "Walk safety around each Denver stop"),
+    ("mart_service_equity_by_group", "Service by equity group"),
+    ("mart_alerts_by_route_day", "Service alerts by route & day"),
+    ("mart_stop_closures", "Stop closures and detours"),
+    ("mart_ridership_by_mode_month", "Monthly ridership by mode"),
+    ("mart_weather_impacts_hourly", "Hourly weather impacts by route"),
+    ("mart_reported_vs_measured_by_month", "RTD reported vs measured on-time"),
+    ("mart_job_access_by_tract", "Jobs reachable by transit, by tract"),
+    ("mart_micromobility_access_by_stop", "Scooters & e-bikes near each stop"),
+    ("mart_stop_scorecard", "Stop scorecard"),
+    ("mart_route_scorecard", "Route scorecard"),
 ]
 ALLOWED_MARTS = {name for name, _ in MART_OPTIONS}
 # Marts that may be date-filtered, always on service_date_mst; the others have no service date.
@@ -58,6 +69,7 @@ DATED_MARTS = frozenset(
         "mart_service_delivered_by_route_day",
         "mart_wait_by_route_day",
         "mart_trip_runtime_by_route_day",
+        "mart_alerts_by_route_day",
     )
 )
 

@@ -1012,6 +1012,42 @@ gcloud run services update whylinedenver-api --region=us-central1 --project=whyl
 
 Then type a question in the dashboard and press Write SQL.
 
+### Releases R2–R4, November 28, 2026 (UTC)
+
+Eleven marts move into the app: the R2–R4 marts of the [metrics plan](plans/metrics-implementation.md#releases-how-the-marts-reach-the-app) and `mart_micromobility_access_by_stop`. `mart_transit_lane_speed_by_week` stays out. All eleven were rebuilt by the nightly at about 17:05 UTC; read-only checks (52 MB billed):
+
+| Mart | Rows | Checked |
+|---|---|---|
+| `mart_stop_walk_safety` | 2,701 | One per Denver stop; 801 on the High Injury Network; 987 with at least one flag; shares within 0–1 |
+| `mart_service_equity_by_group` | 8 | Impacted 1,684 stops, not impacted 1,018; DOTI groups 1–6; on-time 70–77% |
+| `mart_alerts_by_route_day` | 3,054 | November 2–28, 115 routes, 4,142 alerts; no duplicate route × day × effect; no negative hours |
+| `mart_stop_closures` | 3,993 | 2,198 stops, 114 alerts in effect now (48 closures); no duplicate stop × alert; 10 rows without a stop name |
+| `mart_ridership_by_mode_month` | 1,113 | January 2002 to September 2026; September bus 4.22M boardings, up 7.0% on a year earlier |
+| `mart_weather_impacts_hourly` | 750 | 130 routes; precipitation none or light and snowing in the 90 days, no moderate or heavy hours yet |
+| `mart_reported_vs_measured_by_month` | 92 | Four services; RTD's latest month is September 2026 and WhyLine's first is October, so no month has both yet and `difference_pct_on_time` is empty everywhere |
+| `mart_job_access_by_tract` | 3,120 | 780 tracts × 4 windows, LODES 2023, no empty job counts, at most 18.6% of the region's jobs within 45 minutes |
+| `mart_stop_scorecard` | 8,149 | One per current stop; on-time missing for 708, wait for 5,668 (non-frequent stops), jobs and vulnerability for 4,880 (outside Denver) |
+| `mart_route_scorecard` | 134 | One per route; on-time 32–95% where measured (4 routes without); delivered 87–100% |
+| `mart_micromobility_access_by_stop` | 32,448 | 2,707 Denver stops × weekday or weekend × 6 periods; about 3.5 scooters and 4 bikes within 200 m on average, none 38% of the time |
+
+**Code:** `allow_in_app: true` on the eleven, `ALLOWLISTED_MARTS` 20 → 31, all eleven in the CSV downloads (29), regenerated `dbt/target/manifest.json` and `catalog.json` (`dbt parse` and `dbt docs generate --no-compile`, metadata reads only), new prompt rules and topic cards, and attribution for Veo, the NTD, LODES and OpenStreetMap routing. `tests/test_mart_lists.py` keeps the API and dashboard download lists the same.
+
+**Generated SQL:** 12 questions on the new marts through `generate_sql` → `validate_sql` → `run_query` with `gemini-3.5-flash-lite`: all passed the dry run. Three first answers were wrong and led to prompt rules: a made-up `departure_window` value (empty result), routes with no on-time figure ranked worst, and active detours listed as closed stops. Rerun with the rules, each answered correctly.
+
+**Gemini free tier:** after about 25 requests in two minutes the key returned `429 RESOURCE_EXHAUSTED` ("exceeded your current quota"), and the next request a minute later succeeded. The deployed key is on a per-minute free-tier limit; a busy minute on the site gets the same error, which the dashboard shows as a failed SQL generation. A paid tier on the key's project removes it.
+
+**Owner steps, in this order** (the frontend deploys when the PR merges and would otherwise offer downloads and topics the running API rejects):
+
+1. Build and deploy the API from the PR branch, with the model fixed in the shell:
+
+   ```bash
+   git fetch origin && git switch ship-r2-r4 && git status --short   # expect no dbt/target changes
+   GEMINI_MODEL=gemini-3.5-flash-lite make api-deploy
+   ```
+
+2. Check: `curl -s https://whylinedenver-api-1058998667347.us-central1.run.app/api/models | grep -o '"name":"mart_[a-z_]*"' | wc -l` prints 33, then on the site ask "Which stops are closed right now?" and download "Stop scorecard".
+3. Merge the PR; Vercel deploys the frontend.
+
 ### Query usage report
 
 From release R1 of the [metrics plan](plans/metrics-implementation.md), the first API image with WP0's change, every query run on Cloud Run also logs one JSON line, `jsonPayload.event="query"`. It records the marts used, the ready-made question number if one was run unedited, row count, status and latency. Question and SQL text are hashed. A weekly read-only summary:

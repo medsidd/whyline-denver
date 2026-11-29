@@ -1,12 +1,12 @@
-{{ config(materialized='table', meta={"allow_in_app": false}) }}
+{{ config(materialized='table', meta={"allow_in_app": true}) }}
 
 {#
 Is service worse where the state and city prioritise? For Denver stops grouped by their block
 group's Colorado EnviroScreen disproportionately impacted status and by Denver's DOTI equity
 group (1 = highest need), over the last equity_window_days service dates: scheduled departures
 per stop per day, on-time share, excess wait at frequent stops, and the share of visits arriving
-with standing room only or worse. Missed trips are trip-level and not split here. Published with
-release R2.
+with standing room only or worse. Missed trips are trip-level and not split here. In the app since
+2026-11-28.
 #}
 {% set window_days = var('equity_window_days', 28) %}
 {% set since = "date_sub(current_date('America/Denver'), interval " ~ window_days ~ " day)" %}

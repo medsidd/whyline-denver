@@ -16,7 +16,7 @@ FastAPI registers five routers under `/api` in `api/main.py`. `api/models.py` is
 | `POST /api/sql/validate` | Check SQL and dry-run it on BigQuery (estimate plus BigQuery's own statement and table check) |
 | `POST /api/sql/prebuilt/{index}` | A ready-made question's SQL with the filters it supports, checked and qualified |
 | `POST /api/query/run` | Re-check and run SQL on BigQuery and enrich displayed results |
-| `POST /api/downloads/mart` | CSV export of one of the 18 marts in `MART_OPTIONS` |
+| `POST /api/downloads/mart` | CSV export of one of the 29 marts in `MART_OPTIONS` |
 
 Every query runs on BigQuery. Until November 19, 2026 the API also answered on a DuckDB copy of the app marts and served that file at `GET /api/downloads/warehouse`; both are gone. Requests no longer take `engine`; clients that still send it are not refused (unknown fields are ignored). The engine-named routes (`/api/filters/{engine}`, `/api/filters/{engine}/stops`, `/api/sql/prebuilt/{index}/for/{engine}`) were removed once the dashboard moved to the routes above.
 

@@ -1,4 +1,4 @@
-{{ config(materialized='table', cluster_by=['stop_id'], meta={"allow_in_app": false}) }}
+{{ config(materialized='table', cluster_by=['stop_id'], meta={"allow_in_app": true}) }}
 
 {#
 Stops named in RTD service alerts, current and past: one row per stop and alert, with when the

@@ -1,11 +1,11 @@
-{{ config(materialized='table', cluster_by=['stop_id'], meta={"allow_in_app": false}) }}
+{{ config(materialized='table', cluster_by=['stop_id'], meta={"allow_in_app": true}) }}
 
 {#
 Is it safe and accessible to walk to this stop? For each stop inside Denver, the street around
 it (bridge_stop_street_safety) and plain-language flags: on the High Injury Network with no
 traffic signal within 100 m, no curb ramp within 50 m, no sidewalk on a quarter or more of the
 street frontage within 100 m. Pedestrian crash counts are in
-mart_crash_proximity_by_stop. Published with release R2.
+mart_crash_proximity_by_stop. In the app since 2026-11-28.
 #}
 select
     b.stop_id,
